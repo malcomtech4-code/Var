@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP67 · VarTech 3D Render</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#040810;font-family:'IBM Plex Mono',monospace}
+#app{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%,rgba(10,22,50,.95),#040810 75%),
+    radial-gradient(ellipse 40% 30% at 20% 80%,rgba(5,15,35,.6),transparent),
+    #040810;
+}
+canvas#rc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ── 3-D box ── */
+#stage{position:relative;z-index:10;perspective:700px;perspective-origin:50% 44%;cursor:grab;flex-shrink:0}
+#rb{width:280px;height:165px;position:relative;transform-style:preserve-3d;transform:rotateX(18deg) rotateY(-25deg)}
+.rf{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+#rb-fr{width:280px;height:165px;left:0;top:0;transform:translateZ(27px);background:linear-gradient(145deg,#0f2347,#07192a 50%,#040d1e);border:1px solid rgba(135,174,215,.55);border-radius:4px;overflow:hidden}
+#rb-bk{width:280px;height:165px;left:0;top:0;transform:rotateY(180deg) translateZ(27px);background:#06101e;border:1px solid rgba(135,174,215,.12);border-radius:4px}
+#rb-tp{width:280px;height:54px;left:0;top:55.5px;transform:rotateX(-90deg) translateZ(82.5px);background:linear-gradient(160deg,#1b3566,#0e2244 55%,#091830);border:1px solid rgba(135,174,215,.45);overflow:hidden}
+#rb-bt{width:280px;height:54px;left:0;top:55.5px;transform:rotateX(90deg) translateZ(82.5px);background:#050d1c;border:1px solid rgba(135,174,215,.08)}
+#rb-rt{width:54px;height:165px;left:113px;top:0;transform:rotateY(90deg) translateZ(140px);background:linear-gradient(100deg,#152c56,#091a38 70%,#060f26);border:1px solid rgba(135,174,215,.35);overflow:hidden}
+#rb-lt{width:54px;height:165px;left:113px;top:0;transform:rotateY(-90deg) translateZ(140px);background:#050c1e;border:1px solid rgba(135,174,215,.1)}
+
+/* front-face FX */
+.rshn{position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,transparent 20%,rgba(135,174,215,.06) 40%,rgba(76,175,128,.06) 50%,rgba(135,174,215,.04) 60%,transparent 80%);animation:rsh 7s ease-in-out infinite;background-size:200% 200%}
+@keyframes rsh{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+.rswp{position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent,rgba(135,174,215,.1) 45%,transparent 60%);animation:rsw 5s ease-in-out infinite}
+@keyframes rsw{0%,100%{opacity:0;transform:translateX(-100%)}20%,80%{opacity:1}50%{transform:translateX(160%)}}
+.rhc2{position:absolute;width:11px;height:11px;border-color:rgba(135,174,215,.55);border-style:solid}
+.rhc2.tl{top:6px;left:6px;border-width:1px 0 0 1px}.rhc2.tr{top:6px;right:6px;border-width:1px 1px 0 0}
+.rhc2.bl{bottom:6px;left:6px;border-width:0 0 1px 1px}.rhc2.br{bottom:6px;right:6px;border-width:0 1px 1px 0}
+.rml{position:absolute;font-family:'IBM Plex Mono',monospace;font-size:4.5px;letter-spacing:.1em;color:rgba(135,174,215,.45);line-height:1.6}
+.rml.tl{top:6px;left:19px}.rml.bl{bottom:6px;left:19px}
+
+/* screen */
+.rscr2{width:100%;flex:1;background:#00040d;border:1px solid rgba(135,174,215,.38);border-radius:3px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:75px}
+.rscrl{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(135,174,215,.03) 2px,rgba(135,174,215,.03) 4px)}
+.rscrsw{position:absolute;width:100%;height:1.5px;background:linear-gradient(90deg,transparent,rgba(135,174,215,.2),transparent);animation:rssw 2.4s linear infinite}
+@keyframes rssw{0%{top:0}100%{top:100%}}
+.rscrv{font-family:'Chakra Petch',sans-serif;font-size:22px;font-weight:700;color:#87aed7;letter-spacing:.02em;line-height:1;position:relative;z-index:2;animation:rgw 3s ease-in-out infinite}
+@keyframes rgw{0%,100%{text-shadow:0 0 18px rgba(135,174,215,.45)}50%{text-shadow:0 0 30px rgba(135,174,215,.8),0 0 50px rgba(135,174,215,.25)}}
+.rscrs{font-family:'IBM Plex Mono',monospace;font-size:5px;letter-spacing:.12em;color:rgba(76,175,128,.65);margin-top:3px;position:relative;z-index:2}
+.rledx{display:inline-block;width:3px;height:3px;border-radius:50%;background:#4caf80;margin-right:3px;vertical-align:middle;animation:rbx 2s step-end infinite}
+@keyframes rbx{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* water drops on front face */
+.wdrop{position:absolute;width:1.5px;background:linear-gradient(180deg,rgba(135,174,215,0),rgba(135,174,215,.5) 40%,rgba(135,174,215,.8) 70%,rgba(135,174,215,0));border-radius:2px;animation:wfall linear infinite;pointer-events:none}
+@keyframes wfall{0%{top:-30px;opacity:0}10%{opacity:1}90%{opacity:.6}100%{top:110%;opacity:0}}
+
+/* side LED */
+@keyframes rpulse{0%,100%{opacity:.65}50%{opacity:1}}
+
+/* badges */
+.rbdg{display:inline-flex;align-items:center;gap:7px;background:rgba(4,8,16,.85);border:1px solid rgba(135,174,215,.32);border-radius:4px;padding:6px 11px;opacity:0;animation:rfx .55s ease forwards;flex-shrink:0}
+.rbdg:nth-child(1){animation-delay:.15s}.rbdg:nth-child(2){animation-delay:.32s}.rbdg:nth-child(3){animation-delay:.49s}
+@keyframes rfx{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.rbdgR{animation-name:rfxR!important;flex-direction:row-reverse}
+@keyframes rfxR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.rbv{font-family:'Chakra Petch',sans-serif;font-size:9.5px;font-weight:600;color:#eef2f8;letter-spacing:.04em;line-height:1}
+.rbs{font-family:'IBM Plex Mono',monospace;font-size:6.5px;color:#8092ad;letter-spacing:.06em;margin-top:2px}
+.rbi{width:15px;height:15px;flex-shrink:0}
+
+/* drag hint */
+#drag-hint{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;
+  color:rgba(135,174,215,.45);text-transform:uppercase;white-space:nowrap;
+  transition:opacity .8s;z-index:30;pointer-events:none;
+  animation:fadein 1.2s ease .9s both
+}
+@keyframes fadein{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:.65;transform:translateX(-50%) translateY(0)}}
+#drag-hint.gone{opacity:0!important}
+
+/* layout */
+.badges-left{display:flex;flex-direction:column;gap:9px;z-index:20;flex-shrink:0;width:132px}
+.badges-right{display:flex;flex-direction:column;gap:9px;align-items:flex-end;z-index:20;flex-shrink:0;width:132px}
+#rs-wrap{display:flex;align-items:center;justify-content:center;gap:22px;width:100%;height:100%}
+
+/* responsive — on narrow viewports stack badges under the box */
+@media(max-width:660px){
+  #rs-wrap{flex-direction:column;gap:18px}
+  .badges-left,.badges-right{flex-direction:row;flex-wrap:wrap;width:auto;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="rc"></canvas>
+
+  <div id="rs-wrap">
+
+    <!-- LEFT BADGES -->
+    <div class="badges-left">
+      <div class="rbdg">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><path d="M8.5 1.5L10.2 6H15L11 9L12.5 14L8.5 11.5L4.5 14L6 9L2 6H6.8Z" stroke="#87aed7" stroke-width="1"/></svg>
+        <div><div class="rbv">MIL-STD-810</div><div class="rbs">Shock &amp; Vibration</div></div>
+      </div>
+      <div class="rbdg">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><path d="M2 8.5Q5 3 8.5 2.5Q12 3 15 8.5Q12 14 8.5 14.5Q5 14 2 8.5Z" stroke="#87aed7" stroke-width="1"/><circle cx="8.5" cy="8.5" r="2" stroke="#87aed7" stroke-width=".8" fill="rgba(135,174,215,.1)"/></svg>
+        <div><div class="rbv">IP67 / NEMA 6</div><div class="rbs">Fully Waterproof</div></div>
+      </div>
+      <div class="rbdg">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><rect x="1.5" y="5" width="14" height="9" rx="2" stroke="#87aed7" stroke-width="1"/><path d="M5.5 5V3.5Q8.5 2 11.5 3.5V5" stroke="#87aed7" stroke-width="1" fill="none"/></svg>
+        <div><div class="rbv">−40° to 70°C</div><div class="rbs">Operating Range</div></div>
+      </div>
+    </div>
+
+    <!-- 3-D STAGE -->
+    <div id="stage">
+      <div id="rb">
+
+        <!-- BACK -->
+        <div class="rf" id="rb-bk">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:5px;letter-spacing:.14em;color:rgba(135,174,215,.18);text-transform:uppercase;text-align:center;line-height:2.2">VARTECH SYSTEMS<br>MODEL AW5-IP67<br>S/N · VT-24-0081<br>MFG · CLEMMONS NC</span>
+          </div>
+        </div>
+
+        <!-- BOTTOM -->
+        <div class="rf" id="rb-bt"></div>
+
+        <!-- LEFT -->
+        <div class="rf" id="rb-lt">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:5px;letter-spacing:.1em;color:rgba(135,174,215,.2);text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg)">DC POWER · 12–48V</span>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="rf" id="rb-rt">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:10px 6px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div style="width:18px;height:11px;background:#00040d;border:1px solid rgba(135,174,215,.38);border-radius:1px"></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:rgba(135,174,215,.4)">USB</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div style="width:18px;height:11px;background:#00040d;border:1px solid rgba(135,174,215,.38);border-radius:1px"></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:rgba(135,174,215,.4)">USB</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div style="width:20px;height:13px;background:#00040d;border:1px solid rgba(135,174,215,.38);border-radius:1px"></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:rgba(135,174,215,.4)">ETH</span>
+            </div>
+            <div style="width:7px;height:7px;border-radius:50%;background:rgba(76,175,128,.5);box-shadow:0 0 6px #4caf80;animation:rpulse 2.5s ease-in-out infinite"></div>
+          </div>
+        </div>
+
+        <!-- TOP -->
+        <div class="rf" id="rb-tp">
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(135,174,215,.2) 0%,transparent 65%)"></div>
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(135,174,215,.06) 20px,rgba(135,174,215,.06) 21px)"></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:5px;letter-spacing:.18em;color:rgba(135,174,215,.45);text-transform:uppercase">IP67 · NEMA 6 · MIL-STD-810</span>
+            <div style="width:55%;height:1px;background:linear-gradient(90deg,transparent,rgba(135,174,215,.22),transparent)"></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;letter-spacing:.12em;color:rgba(135,174,215,.28);text-transform:uppercase">AW5 PROTECTION SERIES</span>
+          </div>
+        </div>
+
+        <!-- FRONT -->
+        <div class="rf" id="rb-fr">
+          <div class="rshn"></div>
+          <div class="rswp"></div>
+          <!-- water drops -->
+          <div class="wdrop" style="left:12%;height:35px;animation-duration:3.2s;animation-delay:0s"></div>
+          <div class="wdrop" style="left:25%;height:22px;animation-duration:4.1s;animation-delay:.8s"></div>
+          <div class="wdrop" style="left:40%;height:40px;animation-duration:3.7s;animation-delay:1.5s"></div>
+          <div class="wdrop" style="left:57%;height:28px;animation-duration:4.8s;animation-delay:.3s"></div>
+          <div class="wdrop" style="left:72%;height:18px;animation-duration:3.5s;animation-delay:2.1s"></div>
+          <div class="wdrop" style="left:86%;height:32px;animation-duration:4.3s;animation-delay:1.1s"></div>
+          <!-- corners -->
+          <div class="rhc2 tl"></div><div class="rhc2 tr"></div><div class="rhc2 bl"></div><div class="rhc2 br"></div>
+          <div class="rml tl">AW5-IP67</div>
+          <div class="rml bl">FW · 4.2.1</div>
+          <!-- content -->
+          <div style="position:absolute;inset:0;padding:8px 9px;display:flex;flex-direction:column">
+            <!-- header row -->
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0">
+              <svg width="13" height="13" viewBox="0 0 22 22" fill="none" style="flex-shrink:0">
+                <circle cx="11" cy="11" r="10" stroke="#87aed7" stroke-width="1.2" fill="none"/>
+                <path d="M6 7.5L11 16.5L16 7.5" stroke="#eef2f8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span style="font-family:'Chakra Petch',sans-serif;font-size:6px;font-weight:700;letter-spacing:.14em;color:#eef2f8;text-transform:uppercase;flex-shrink:0">VarTech</span>
+              <div style="flex:1"></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:#87aed7;background:rgba(135,174,215,.1);border:1px solid rgba(135,174,215,.3);border-radius:2px;padding:1px 3px;flex-shrink:0">IP67</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:#87aed7;background:rgba(135,174,215,.1);border:1px solid rgba(135,174,215,.3);border-radius:2px;padding:1px 3px;flex-shrink:0">NEMA6</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:4px;color:#87aed7;background:rgba(135,174,215,.1);border:1px solid rgba(135,174,215,.3);border-radius:2px;padding:1px 3px;flex-shrink:0">MIL</span>
+            </div>
+            <!-- screen -->
+            <div class="rscr2">
+              <div class="rscrl"></div>
+              <div class="rscrsw"></div>
+              <div style="text-align:center;position:relative;z-index:2">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:4.5px;letter-spacing:.18em;color:rgba(135,174,215,.55);text-transform:uppercase;margin-bottom:2px">Protection Rating</div>
+                <div class="rscrv">IP67</div>
+                <div class="rscrs"><span class="rledx"></span>Fully Sealed · Active</div>
+              </div>
+            </div>
+            <!-- port strip -->
+            <div style="display:flex;align-items:center;gap:4px;margin-top:5px;padding-top:4px;border-top:1px solid rgba(135,174,215,.1);flex-shrink:0">
+              <div style="width:8px;height:4px;background:#00040d;border:1px solid rgba(135,174,215,.3);border-radius:1px"></div>
+              <div style="width:8px;height:4px;background:#00040d;border:1px solid rgba(135,174,215,.3);border-radius:1px"></div>
+              <div style="width:5px;height:5px;background:#00040d;border:1px solid rgba(135,174,215,.28);border-radius:50%"></div>
+              <div style="width:5px;height:5px;background:#00040d;border:1px solid rgba(135,174,215,.28);border-radius:50%"></div>
+              <div style="width:12px;height:4px;background:#00040d;border:1px solid rgba(135,174,215,.3);border-radius:1px"></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:3.5px;letter-spacing:.07em;color:rgba(61,74,100,.55);margin-left:2px">I/O · USB · ETH</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- #rb -->
+      <div id="drag-hint">⟳ &nbsp;drag to rotate</div>
+    </div><!-- #stage -->
+
+    <!-- RIGHT BADGES -->
+    <div class="badges-right">
+      <div class="rbdg rbdgR">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><circle cx="8.5" cy="8.5" r="6" stroke="#87aed7" stroke-width="1"/><path d="M6 8.5L8 10.5L11.5 7" stroke="#87aed7" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+        <div style="text-align:right"><div class="rbv">AI-Ready</div><div class="rbs">Edge Compute</div></div>
+      </div>
+      <div class="rbdg rbdgR">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><rect x="1.5" y="4" width="14" height="9" rx="1" stroke="#87aed7" stroke-width="1"/><path d="M4.5 6.5H12.5M4.5 9.5H9" stroke="#87aed7" stroke-width=".9" stroke-linecap="round"/></svg>
+        <div style="text-align:right"><div class="rbv">1800 nits</div><div class="rbs">High-Bright HMI</div></div>
+      </div>
+      <div class="rbdg rbdgR">
+        <svg class="rbi" viewBox="0 0 17 17" fill="none"><path d="M2.5 8.5L6 5L9.5 8.5L13 5" stroke="#87aed7" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M2.5 12L6 8.5L9.5 12L13 8.5" stroke="#87aed7" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/></svg>
+        <div style="text-align:right"><div class="rbv">35+ Years</div><div class="rbs">Clemmons, NC · USA</div></div>
+      </div>
+    </div>
+
+  </div><!-- #rs-wrap -->
+</div><!-- #app -->
+
+<script>
+(function(){
+  var app = document.getElementById('app');
+  var cv  = document.getElementById('rc');
+  var ctx = cv.getContext('2d');
+
+  function resize(){cv.width=app.offsetWidth;cv.height=app.offsetHeight;}
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ── rotation state ── */
+  var RX=18, RY=-25, aRX=18, aRY=-25;
+  var drag=false, lx=0, ly=0, gone=false;
+  var mx=app.offsetWidth/2, my=app.offsetHeight/2;
+  var box   = document.getElementById('rb');
+  var stage = document.getElementById('stage');
+  var hint  = document.getElementById('drag-hint');
+
+  app.addEventListener('mousemove', function(e){
+    var r=app.getBoundingClientRect();
+    mx=e.clientX-r.left; my=e.clientY-r.top;
+  });
+  stage.addEventListener('mousedown', function(e){
+    drag=true; lx=e.clientX; ly=e.clientY;
+    stage.style.cursor='grabbing';
+    e.preventDefault();
+  });
+  document.addEventListener('mouseup',  function(){ drag=false; stage.style.cursor='grab'; });
+  document.addEventListener('mousemove', function(e){
+    if(!drag) return;
+    RY += (e.clientX-lx)*.55;
+    RX -= (e.clientY-ly)*.55;
+    RX = Math.max(-75, Math.min(75, RX));
+    lx=e.clientX; ly=e.clientY;
+    if(!gone){ gone=true; hint.classList.add('gone'); }
+  });
+  stage.addEventListener('touchstart', function(e){
+    drag=true; lx=e.touches[0].clientX; ly=e.touches[0].clientY;
+    e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchend',  function(){ drag=false; });
+  document.addEventListener('touchmove', function(e){
+    if(!drag) return;
+    RY += (e.touches[0].clientX-lx)*.55;
+    RX -= (e.touches[0].clientY-ly)*.55;
+    RX = Math.max(-75, Math.min(75, RX));
+    lx=e.touches[0].clientX; ly=e.touches[0].clientY;
+  });
+
+  /* ── render loop ── */
+  (function loop(){
+    if(!drag){
+      RY += .05;
+      aRX += (RX + (my - app.offsetHeight/2)/(app.offsetHeight/2)*2 - aRX)*.05;
+      aRY += (RY + (mx - app.offsetWidth /2)/(app.offsetWidth /2)*3 - aRY)*.05;
+    } else {
+      aRX += (RX-aRX)*.18;
+      aRY += (RY-aRY)*.18;
+    }
+    box.style.transform = 'rotateX('+aRX+'deg) rotateY('+aRY+'deg)';
+    requestAnimationFrame(loop);
+  })();
+
+  /* ── canvas helpers ── */
+  function W(){ return cv.width; }
+  function H(){ return cv.height; }
+  function CX(){ return W()/2; }
+  function CY(){ return H()/2; }
+
+  /* ── particles ── */
+  function Particle(type){ this.type=type; this.reset(); }
+  Particle.prototype.reset = function(){
+    var cw=CX(), ch=CY();
+
+    if(this.type==='spray'){
+      /* fans outward from box left or right edge, arcs and falls */
+      var side = Math.random()<.5 ? -1 : 1;
+      var ang  = (Math.random()*100 - 15) * Math.PI/180;
+      var spd  = 1.2 + Math.random()*2.8;
+      this.x    = cw + side*(130 + Math.random()*20);
+      this.y    = ch + (Math.random()-.5)*100;
+      this.vx   = side * Math.cos(ang) * spd;
+      this.vy   = -Math.sin(ang) * spd;
+      this.grav = .052 + Math.random()*.028;
+      this.r    = .5 + Math.random()*1.8;
+      this.life = 1; this.decay = .014 + Math.random()*.02;
+
+    } else if(this.type==='drip'){
+      /* falls straight down from above — short vertical streak */
+      this.x    = cw + (Math.random()-.5)*280;
+      this.y    = ch - 100 - Math.random()*90;
+      this.vx   = (Math.random()-.5)*.4;
+      this.vy   = 2.0 + Math.random()*3.0;
+      this.tail = 3 + Math.random()*7;
+      this.r    = .45 + Math.random()*.8;
+      this.life = 1; this.decay = .009 + Math.random()*.013;
+
+    } else {
+      /* mist */
+      this.x    = cw + (Math.random()-.5)*300;
+      this.y    = ch + (Math.random()-.5)*130;
+      this.vx   = (Math.random()-.5)*.28;
+      this.vy   = -.06 - Math.random()*.1;
+      this.r    = 5 + Math.random()*9;
+      this.life = .2 + Math.random()*.3; this.decay = .003 + Math.random()*.003;
+    }
+  };
+  Particle.prototype.update = function(){
+    if(this.type==='spray') this.vy += this.grav;
+    this.x += this.vx; this.y += this.vy;
+    this.life -= this.decay;
+    if(this.life<=0) this.reset();
+  };
+  Particle.prototype.draw = function(c){
+    var a = Math.max(0, this.life);
+
+    if(this.type==='spray'){
+      var spd = Math.sqrt(this.vx*this.vx + this.vy*this.vy)||1;
+      var nx = -this.vx/spd, ny = -this.vy/spd;
+      var tl = Math.min(spd*1.0, 5);
+      c.save();
+      c.beginPath();
+      c.moveTo(this.x + nx*tl, this.y + ny*tl);
+      c.lineTo(this.x, this.y);
+      var g=c.createLinearGradient(this.x+nx*tl,this.y+ny*tl,this.x,this.y);
+      g.addColorStop(0,'rgba(135,174,215,0)');
+      g.addColorStop(1,'rgba(135,174,215,'+a*.65+')');
+      c.strokeStyle=g; c.lineWidth=this.r*1.3; c.lineCap='round'; c.stroke();
+      c.beginPath();
+      c.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      c.fillStyle='rgba(200,225,248,'+a*.9+')';
+      c.fill();
+      c.restore();
+
+    } else if(this.type==='drip'){
+      c.save();
+      var tx = this.x + this.vx*.6;
+      var ty = this.y - this.tail;
+      c.beginPath();
+      c.moveTo(tx, ty);
+      c.lineTo(this.x, this.y);
+      var g=c.createLinearGradient(tx,ty,this.x,this.y);
+      g.addColorStop(0,'rgba(135,174,215,0)');
+      g.addColorStop(1,'rgba(185,215,242,'+a*.6+')');
+      c.strokeStyle=g; c.lineWidth=this.r*2.2; c.lineCap='round'; c.stroke();
+      c.restore();
+
+    } else {
+      c.beginPath();
+      c.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      c.fillStyle='rgba(135,174,215,'+a*.065+')';
+      c.fill();
+    }
+  };
+
+  var particles=[], ripples=[];
+  for(var i=0;i<30;i++) particles.push(new Particle(i<12?'spray':i<22?'drip':'mist'));
+
+  /* ── ripples ── */
+  function Ripple(preWarm){
+    this.init(preWarm);
+  }
+  Ripple.prototype.init = function(pre){
+    this.x    = CX() + (Math.random()-.5)*100;
+    this.y    = CY() + 118 + Math.random()*20;
+    this.r    = pre ? Math.random()*80 : 0;
+    this.maxR = 50+Math.random()*70;
+    this.ry   = .22+Math.random()*.06;
+    this.life  = 1;
+    this.decay = .01+Math.random()*.005;
+  };
+  Ripple.prototype.update = function(){
+    this.r += 1.4; this.life -= this.decay;
+    if(this.life<=0 || this.r>this.maxR) this.init(false);
+  };
+  Ripple.prototype.draw = function(c){
+    c.beginPath();
+    c.ellipse(this.x, this.y, this.r, this.r*this.ry, 0, 0, Math.PI*2);
+    c.strokeStyle='rgba(135,174,215,'+this.life*.25+')';
+    c.lineWidth=.6;
+    c.stroke();
+  };
+
+  var particles=[], ripples=[];
+  
+  for(var j=0;j<7;j++)  ripples.push(new Ripple(true));
+
+  /* ── canvas draw ── */
+  function drawBG(){
+    var cw=CX(), bY=H(), hY=CY()+30;
+    ctx.save(); ctx.globalAlpha=.10;
+    for(var i=0;i<5;i++){
+      var y = hY + Math.pow(i/4,2)*(bY-hY);
+      var al = (1-i/5)*.5;
+      var g=ctx.createLinearGradient(0,y,W(),y);
+      g.addColorStop(0,'rgba(135,174,215,0)');
+      g.addColorStop(.15,'rgba(135,174,215,'+al+')');
+      g.addColorStop(.85,'rgba(135,174,215,'+al+')');
+      g.addColorStop(1,'rgba(135,174,215,0)');
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W(),y);
+      ctx.strokeStyle=g; ctx.lineWidth=.4; ctx.stroke();
+    }
+    [-.4,-.2,-.07,0,.07,.2,.4].forEach(function(f){
+      var bx=cw+f*W(), al=(.2-Math.abs(f)*1.0)*.7;
+      if(al<=0) return;
+      var g=ctx.createLinearGradient(cw,hY,bx,bY);
+      g.addColorStop(0,'rgba(135,174,215,'+al+')');
+      g.addColorStop(1,'rgba(135,174,215,0)');
+      ctx.beginPath(); ctx.moveTo(cw,hY); ctx.lineTo(bx,bY);
+      ctx.strokeStyle=g; ctx.lineWidth=.3; ctx.stroke();
+    });
+    ctx.globalAlpha=1; ctx.restore();
+  }
+
+  function drawPool(){
+    var cw=CX(), py=CY()+122;
+    var g=ctx.createRadialGradient(cw,py,0,cw,py,240);
+    g.addColorStop(0,'rgba(135,174,215,.08)');
+    g.addColorStop(1,'rgba(135,174,215,0)');
+    ctx.beginPath(); ctx.ellipse(cw,py,240,28,0,0,Math.PI*2);
+    ctx.fillStyle=g; ctx.fill();
+  }
+
+  function drawConnectors(){
+    var cw=CX(), cy=CY();
+    /* connector lines from badge anchors to box edges */
+    var lines=[
+      [cw-163,cy-38, cw-190,cy-43],
+      [cw-163,cy+4,  cw-190,cy+4 ],
+      [cw-163,cy+44, cw-190,cy+50],
+      [cw+163,cy-38, cw+190,cy-43],
+      [cw+163,cy+4,  cw+190,cy+4 ],
+      [cw+163,cy+44, cw+190,cy+50]
+    ];
+    lines.forEach(function(l){
+      ctx.beginPath();
+      ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]);
+      ctx.strokeStyle='rgba(135,174,215,.18)';
+      ctx.lineWidth=.5;
+      ctx.setLineDash([3,5]);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  (function animLoop(){
+    ctx.clearRect(0,0,W(),H());
+    drawBG();
+    drawPool();
+    drawConnectors();
+    particles.forEach(function(p){ p.update(); p.draw(ctx); });
+    ripples.forEach(function(r)  { r.update(); r.draw(ctx); });
+    requestAnimationFrame(animLoop);
+  })();
+
+})();
+</script>
+</body>
+</html>
